@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CYBER INTERN</title>
+    <script type="module" crossorigin src="/assets/index-Cnch3VZr.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-Bpp7z0uN.css">
+  </head>
+  <body>
+    <main id="screen">
+      <div id="game" aria-label="Northgate Secure office"></div>
+
+      <div id="ui">
+        <!-- MAIN MENU -->
+        <section id="menu" class="screen" aria-label="Main menu">
+          <div class="menu-card">
+            <p class="kicker">Northgate Secure // Orientation day 01</p>
+            <h1 class="title">CYBER<span>INTERN</span></h1>
+            <p class="blurb">
+              You are the new security intern. The company has a phishing
+              problem and everyone still clicks things.
+            </p>
+            <button id="btn-start" class="btn btn-primary" type="button">
+              Start internship
+            </button>
+            <ul class="key-guide">
+              <li><kbd>WASD</kbd><kbd>Arrows</kbd><span>Move</span></li>
+              <li><kbd>E</kbd><span>Interact / continue</span></li>
+              <li><kbd>Esc</kbd><span>Pause</span></li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- HEADS-UP DISPLAY -->
+        <div id="hud" hidden>
+          <aside id="quest-card" aria-live="polite">
+            <p class="quest-label">Assignment</p>
+            <p id="quest-title" class="quest-title"></p>
+            <p id="quest-detail" class="quest-detail"></p>
+          </aside>
+          <div id="prompt" hidden>
+            <kbd>E</kbd><span id="prompt-text"></span>
+          </div>
+        </div>
+
+        <!-- DIALOGUE -->
+        <section id="dialogue" hidden aria-live="polite">
+          <div class="dialogue-box">
+            <p id="dialogue-name" class="dialogue-name"></p>
+            <p id="dialogue-text" class="dialogue-text"></p>
+            <p class="dialogue-hint">E / Space</p>
+          </div>
+        </section>
+
+        <!-- COMPUTER -->
+        <section
+          id="computer"
+          class="modal"
+          hidden
+          role="dialog"
+          aria-modal="true"
+          aria-label="Investigation terminal"
+        >
+          <div class="terminal">
+            <header class="terminal-bar">
+              <span class="terminal-title">Investigation terminal</span>
+              <span class="terminal-meta">
+                <span id="email-counter"></span>
+                <span id="email-score"></span>
+                <span class="terminal-esc">Esc to close</span>
+              </span>
+            </header>
+            <div id="computer-view" class="terminal-view"></div>
+          </div>
+        </section>
+
+        <!-- PAUSE -->
+        <section
+          id="pause"
+          class="modal"
+          hidden
+          role="dialog"
+          aria-modal="true"
+          aria-label="Paused"
+        >
+          <div class="pause-card">
+            <p class="kicker">Northgate Secure</p>
+            <h2>Paused</h2>
+            <p id="pause-progress" class="pause-progress"></p>
+            <button id="btn-resume" class="btn btn-primary" type="button">
+              Resume
+            </button>
+            <button id="btn-menu" class="btn" type="button">
+              Save &amp; exit to menu
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+  </body>
+</html>
