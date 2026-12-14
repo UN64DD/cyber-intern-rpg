@@ -1,6 +1,6 @@
-# CYBER INTERN
+﻿# CYBER INTERN
 
-A top-down cybersecurity internship RPG in the style of a GBA game. You're the new intern at Northgate Security. Sarah hands you your first assignment: three employees reported suspicious emails. Sit down at the IT workstation, read each one, and decide — phishing or legitimate?
+A top-down cybersecurity internship RPG in the style of a GBA game. You're the new intern at Northgate Security. Complete assignments from the team, investigate suspicious emails, audit passwords, review network logs, and handle a simulated incident to earn your way from New Intern to Cybersecurity Professional.
 
 Built with Phaser 3 + JavaScript ES modules + Vite. No framework, no backend. Art is the free office pixel pack by arlantr (see [Credits](#credits)).
 
@@ -25,51 +25,66 @@ Requires Node 20.19+ (Vite 8's minimum; developed on Node 26).
 | Key | Action |
 |---|---|
 | `W A S D` / arrow keys | Walk |
-| `E` | Talk / interact / advance dialogue |
-| `Space` | Advance dialogue |
-| `Esc` | Close the terminal or open the pause menu |
+| `E` / `Space` | Talk / interact / advance dialogue |
+| `Esc` | Close terminal/challenge or open menu |
+
+Mobile/touch: on-screen joystick (move) + action/menu buttons. The UI is responsive for smaller screens; desktop controls still work.
 
 ## How the loop works
 
-1. Press **Start internship** on the menu.
-2. Walk to **Sarah** (top right, behind her supervisor desk) and take the assignment.
-3. Walk to the **IT workstation** (centre of the map, the desk with the monitor). Press `E`.
-4. Read each email. Choose **Phishing** or **Legitimate**. Every answer explains the signals it hinged on — sender domain, urgency, unexpected attachments, link hosts, impersonation.
-5. Close the terminal and report back to **Sarah**. Your score is saved and the assignment closes.
+1. Press **Start internship** on the menu (or **Resume internship** if you have a save).
+2. Talk to **Sarah** to accept your first assignment.
+3. Follow the objective tracker/markers: use the IT terminal for email investigations and talk to the right NPC for each mission.
+4. Complete missions to earn XP, credits, skill XP, and badges/items. Level up to unlock the next chapter missions.
+5. Open **Menu** to view Profile, Missions, Skills, Inventory, and Settings. You can save manually, save & exit, or reset progress (with confirmation).
 
-Progress is saved to `localStorage` under `cyber-intern-save.v1` after the assignment starts. **Save & exit** in the pause menu returns you to the main menu; the start button becomes **Resume internship**.
+## Gameplay systems
 
-Daniel (IT) and Emily (HR) are also happy to talk — they set up the world and hint at what to look for, but only Sarah moves the quest.
+- **Missions/quests:** data-driven mission definitions with main/tutorial/side/daily categories, objectives, prerequisites, rewards, and one-time reward claiming.
+- **Campaign:** 5 internship chapters (first day through final evaluation), plus side/daily security tasks.
+- **Progression:** XP, levels 1-10, rank titles, and credits.
+- **Skills:** Technical Knowledge, Threat Detection, Problem Solving, Network Analysis (earned from mission rewards; some missions require minimum level/skills).
+- **Challenges:** email phishing triage in the terminal, plus choice-based password audit, network log investigation, incident response, and final assessment.
+- **NPC guidance:** NPC names, active/available mission markers, objective tracker, and HUD/menu mission views.
+- **Save:** autosaves on key progress events and supports manual save. Progress is stored in `localStorage` (`cyber-intern-save.v2`) and migrates old v1 saves when possible.
 
 ## What's in the box
 
 ```
-index.html            menu, HUD, dialogue, terminal markup
-style.css             all UI styling (GBA-flavoured pixel aesthetic)
+index.html              menu, HUD, dialogue, terminal/challenge/menu markup
+style.css               UI styling (GBA-flavoured pixel aesthetic) + mobile controls
 src/
-  main.js             Phaser config, menu wiring
-  data/emails.js      the three emails, verdicts, explanations, clues
+  main.js               Phaser config, menu wiring, mobile controls
+  data/
+    emails.js           phishing email cases, verdicts, explanations, clues
+    missions.js         mission/chapter definitions
+    challenges.js       password/log/incident/final challenge data
   scenes/
-    BootScene.js      loads the office pack via a Vite ?url glob, crops frames
-    OfficeScene.js    main loop, interactions, quest flow, pause
+    BootScene.js        loads/crops office assets and animations
+    OfficeScene.js      main loop, interactions, mission flow, overlays
   entities/
-    Player.js         Julia's animations, feet hitbox, depth sorting
-    NPC.js            worker sprites + desk solid zones
-  world/OfficeMap.js  floor, walls, furniture, collision bodies
+    Player.js           movement/animation (keyboard + mobile joystick)
+    NPC.js              worker sprites + desk solid zones
+  world/OfficeMap.js    office layout and collision bodies
   systems/
-    DialogueSystem.js  reusable dialogue box driver
-    InteractionSystem.js  proximity - nearest target in range
-    QuestSystem.js    quest states, score, save normalisation
-    SaveSystem.js     localStorage read/write
+    DialogueSystem.js   dialogue box driver
+    InteractionSystem.js proximity / nearest target
+    QuestSystem.js      legacy email-quest compatibility logic
+    SaveSystem.js       localStorage wrapper (v2 + v1 migration)
+    saveManager.js      save schema/normalize/migrate
+    playerProgression.js XP/levels/ranks/skills/reward rules
+    questManager.js     mission availability/objectives/claim rules
+    gameState.js        runtime progression + mission state facade
   ui/
-    GameUI.js         DOM singleton: HUD, dialogue, prompt, pause
-    ComputerUI.js     terminal, verdict buttons, feedback, summary
-test/quest.test.js    node --test suite for data + quest + save logic
-assets/sprites/office/ free-office-pixel-art pack (Julia, staff, furniture)
-assets/sprites/player/ adventurer.png + .json (older atlas, no longer loaded)
+    GameUI.js           HUD, menus, dialogue, prompts, toasts
+    ComputerUI.js       terminal email investigation UI
+    ChallengeUI.js      choice-based mission challenge UI
+    MobileControls.js   touch joystick/action buttons
+test/                   node --test suites for quest/save/progression/mission rules
+assets/sprites/office/  free-office-pixel-art pack (Julia, staff, furniture)
 ```
 
-All UI is DOM overlaid on the canvas rather than drawn in Phaser — which is why there's no `MenuScene`. Quests, dialogue, and the terminal are plain HTML driven by the scene.
+UI is DOM overlaid on the canvas. Gameplay rules are kept in plain JS systems separate from Phaser scene/UI wiring.
 
 ## Tests
 
@@ -77,17 +92,17 @@ All UI is DOM overlaid on the canvas rather than drawn in Phaser — which is wh
 npm test
 ```
 
-Covers the things that can silently break: email content staying fictional and solvable, quest state transitions, duplicate/unknown submissions not farming score, corrupted saves being normalised instead of trusted, and save round-tripping.
+Covers email/quest data and state behavior, save normalization/migration safety, progression/level rewards, and mission availability/claim-once rules.
 
 ## Notes and limitations
 
-- One office, one assignment, three emails. That's the whole MVP.
-- Keyboard only — no touch or gamepad input.
+- One office map, short campaign (designed for a ~30-60 minute first playthrough).
 - No audio.
-- Julia is animated from the pack's `Julia.png`, `Julia-Idle.png`, the four walk sheets and `Julia_Drinking_Coffee.png`; `Julia_PC.png` is swapped in at the workstation while the terminal is open. All sheets are cropped to the 32x32 figure at load time, at native pixel size with nearest-neighbour scaling.
-- Staff and furniture are the pack's own PNGs, placed by their visible bottom edge so depth sorting still reads feet-vs-furniture. `assets/sprites/player/` is kept but no longer loaded.
+- Daily side task reset uses a simple saved day counter (not real-time clock scheduling).
+- Mobile controls are implemented with pointer events but should be smoke-tested on real devices/browsers.
+- Julia is animated from the office pack sheets; `Julia_PC.png` is swapped in at the workstation while the terminal is open.
 - All email addresses and links use the reserved `.example` TLD. Nothing in the game points at a real host.
-- The bundle is ~1.2 MB because Phaser is bundled whole; Vite warns about chunk size, which is expected.
+- The bundle is large because Phaser is bundled whole; Vite may warn about chunk size.
 - `window.game` is exposed as a debug handle for inspecting scenes from devtools.
 
 ## Credits
