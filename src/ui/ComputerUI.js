@@ -71,6 +71,7 @@ export class ComputerUI {
     this.score = document.querySelector('#email-score')
     this.isOpen = false
     this.current = null
+    this.answeredThisSession = new Set(Object.keys(this.quest.answers || {}))
 
     this.view.addEventListener('click', (event) => this.handleClick(event))
   }
@@ -96,8 +97,11 @@ export class ComputerUI {
     if (!target) return
 
     if (target.dataset.verdict) {
-      const correct = this.current.verdict === target.dataset.verdict
-      this.quest.recordAnswer(this.current.id, correct)
+      const email = this.current
+      if (!email || this.quest.isAnswered(email.id) || this.answeredThisSession.has(email.id)) return
+      const correct = email.verdict === target.dataset.verdict
+      this.answeredThisSession.add(email.id)
+      this.quest.recordAnswer(email.id, correct)
       this.onChange?.()
       this.render()
       return

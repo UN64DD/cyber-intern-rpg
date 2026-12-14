@@ -2,9 +2,22 @@ const WORLD_WIDTH = 640
 const WORLD_HEIGHT = 448
 const WALL = 0x2b3242
 
-// Draws the whole office with Phaser graphics (no external art) and records
-// one static body per solid piece of furniture. Furniture depth uses its
-// bottom edge so the player walks "behind" desks and counters.
+// Distance from each PNG's top edge to the bottom row of visible pixels. The
+// pack leaves transparent padding around its art, so every sprite is placed by
+// its visible bottom edge and sorted by that same edge: the player walks behind
+// desks and partitions, in front of anything lower on screen.
+const ART_BOTTOM = {
+  'coffee-maker': 50,
+  'water-cooler': 30,
+  printer: 31,
+  'desk-pc': 47,
+  'writing-table': 48,
+  cabinet: 48,
+  partition: 64,
+  plant: 31,
+  chair: 16
+}
+
 export class OfficeMap {
   constructor(scene) {
     this.scene = scene
@@ -29,6 +42,14 @@ export class OfficeMap {
     const zone = this.scene.add.zone(x + w / 2, y + h / 2, w, h)
     this.scene.physics.add.existing(zone, true)
     this.solids.push(zone)
+  }
+
+  // cx is the sprite's horizontal centre, bottom is the last row of its art.
+  art(key, cx, bottom) {
+    return this.scene.add
+      .image(cx, bottom - ART_BOTTOM[key], key)
+      .setOrigin(0.5, 0)
+      .setDepth(bottom)
   }
 
   drawRoom() {
@@ -80,110 +101,78 @@ export class OfficeMap {
   }
 
   drawFurniture() {
-    this.counter(40, 72, 112, 24)
+    this.kitchenette()
+    this.cubicles()
+    this.meetingArea()
+    this.art('cabinet', 592, 360)
+    this.block(580, 318, 25, 42)
 
     for (const [x, y] of [
-      [240, 112],
-      [328, 112],
-      [240, 184],
-      [328, 184]
+      [22, 66],
+      [600, 58],
+      [28, 402],
+      [600, 402]
     ]) {
-      this.desk(x, y, 56, 22, true)
-      this.chair(x + 20, y + 26)
+      this.art('plant', x, y)
+    }
+  }
+
+  kitchenette() {
+    this.art('coffee-maker', 64, 120)
+    this.block(33, 78, 62, 42)
+
+    this.art('water-cooler', 112, 120)
+    this.block(103, 94, 15, 26)
+
+    this.art('printer', 160, 120)
+    this.block(130, 92, 60, 28)
+  }
+
+  cubicles() {
+    // Partition wall behind the desks
+    for (const cx of [240, 304, 368]) {
+      this.art('partition', cx, 144)
+    }
+    this.block(208, 96, 192, 48)
+
+    for (const [x, y] of [
+      [268, 144],
+      [356, 144],
+      [268, 216],
+      [356, 216]
+    ]) {
+      this.desk(x, y)
+      this.art('chair', x - 26, y + 22)
     }
 
-    this.desk(496, 104, 72, 24, true) // Sarah
-    this.desk(512, 344, 72, 24, true) // Daniel
-    this.desk(272, 256, 72, 24, true) // investigation terminal
-
-    this.rack(592, 288, 28, 72)
-    this.meetingTable(64, 330, 128, 40)
-
-    // Meeting chairs: two behind the table, two in front, one per side.
-    this.chair(86, 314)
-    this.chair(130, 314)
-    this.chair(86, 376)
-    this.chair(130, 376)
-    this.chair(46, 342)
-    this.chair(196, 342)
-
-    this.plant(22, 66)
-    this.plant(600, 58)
-    this.plant(28, 402)
-    this.plant(600, 402)
+    // IT workstation used by the terminal interaction
+    this.desk(308, 280)
   }
 
-  counter(x, y, w, h) {
-    const g = this.scene.add.graphics().setDepth(y + h)
-    g.fillStyle(0x4a3324, 1).fillRect(x + 2, y + h - 5, w - 4, 5)
-    g.fillStyle(0x7a5a3f, 1).fillRect(x, y, w, h)
-    g.fillStyle(0x9c7856, 1).fillRect(x, y, w, 4)
-    g.fillStyle(0x624427, 1).fillRect(x, y + h - 3, w, 3)
-    g.fillStyle(0x8a6a4c, 1).fillRect(x + 6, y + 8, w - 12, h - 14)
-    this.block(x, y, w, h)
+  desk(cx, bottom) {
+    this.art('desk-pc', cx, bottom)
+    // Only the desk surface blocks movement; the monitor is walked behind.
+    this.block(cx - 19, bottom - 12, 38, 12)
   }
 
-  desk(x, y, w, h, withMonitor = false) {
-    const g = this.scene.add.graphics().setDepth(y + h)
-    g.fillStyle(0x4d3524, 1).fillRect(x + 2, y + h - 5, w - 4, 5)
-    g.fillStyle(0x8a5f3d, 1).fillRect(x, y, w, h)
-    g.fillStyle(0xa87a52, 1).fillRect(x, y, w, 4)
-    g.fillStyle(0x6b462c, 1).fillRect(x, y + h - 3, w, 3)
-
-    if (withMonitor) {
-      const cx = Math.round(x + w / 2)
-      const top = y - 10
-      g.fillStyle(0x141a25, 1).fillRect(cx - 10, top, 20, 15)
-      g.fillStyle(0x6f9db8, 1).fillRect(cx - 8, top + 2, 16, 10)
-      g.fillStyle(0x8fb6cf, 1).fillRect(cx - 8, top + 2, 16, 3)
-      g.fillStyle(0x141a25, 1).fillRect(cx - 3, top + 15, 6, 2)
+  meetingArea() {
+    for (const [x, y] of [
+      [96, 370],
+      [160, 370]
+    ]) {
+      this.art('writing-table', x, y)
+      this.block(x - 19, y - 12, 38, 12)
     }
 
-    this.block(x, y, w, h)
-  }
-
-  chair(x, y) {
-    const g = this.scene.add.graphics().setDepth(y)
-    g.fillStyle(0x1d2330, 1).fillRect(x + 4, y + 10, 8, 3)
-    g.fillStyle(0x39445c, 1).fillRect(x + 2, y + 3, 12, 8)
-    g.fillStyle(0x4a5875, 1).fillRect(x + 2, y + 3, 12, 2)
-    g.fillStyle(0x2b3242, 1).fillRect(x + 1, y, 14, 4)
-  }
-
-  meetingTable(x, y, w, h) {
-    const g = this.scene.add.graphics().setDepth(y + h)
-    g.fillStyle(0x4d3524, 1).fillRect(x + 2, y + h - 5, w - 4, 5)
-    g.fillStyle(0x7f583b, 1).fillRect(x, y, w, h)
-    g.fillStyle(0x9d714d, 1).fillRect(x, y, w, 4)
-    g.fillStyle(0x6b462c, 1).fillRect(x, y + h - 3, w, 3)
-    g.fillStyle(0xf2ecdc, 1).fillRect(x + 28, y + 12, 16, 12)
-    g.fillStyle(0xf2ecdc, 1).fillRect(x + 74, y + 16, 14, 10)
-    g.fillStyle(0x3f5f86, 1).fillRect(x + 52, y + 14, 5, 5)
-    g.fillStyle(0x8a3f3f, 1).fillRect(x + 98, y + 10, 5, 5)
-    this.block(x, y, w, h)
-  }
-
-  rack(x, y, w, h) {
-    const g = this.scene.add.graphics().setDepth(y + h)
-    g.fillStyle(0x1b2230, 1).fillRect(x, y, w, h)
-    g.fillStyle(0x2b3446, 1).fillRect(x + 2, y + 2, w - 4, h - 4)
-    for (let i = 0; i < 5; i += 1) {
-      const rowY = y + 6 + i * 12
-      g.fillStyle(0x121821, 1).fillRect(x + 4, rowY, w - 8, 8)
-      g.fillStyle(0x69b87a, 1).fillRect(x + 6, rowY + 3, 2, 2)
-      g.fillStyle(i % 2 === 0 ? 0x69b87a : 0xd9a441, 1)
-        .fillRect(x + w - 8, rowY + 3, 2, 2)
+    for (const [x, y] of [
+      [60, 342],
+      [100, 342],
+      [140, 342],
+      [180, 342],
+      [100, 394],
+      [160, 394]
+    ]) {
+      this.art('chair', x, y)
     }
-    this.block(x, y, w, h)
-  }
-
-  plant(x, y) {
-    const g = this.scene.add.graphics().setDepth(y)
-    g.fillStyle(0x7a4f34, 1).fillRect(x + 2, y - 9, 12, 9)
-    g.fillStyle(0x96653f, 1).fillRect(x + 2, y - 9, 12, 2)
-    g.fillStyle(0x2f6b3f, 1).fillRect(x, y - 20, 8, 12)
-    g.fillStyle(0x3f8a4f, 1).fillRect(x + 8, y - 18, 8, 10)
-    g.fillStyle(0x4ba05c, 1).fillRect(x + 4, y - 24, 8, 10)
-    g.fillStyle(0x59b06a, 1).fillRect(x + 5, y - 23, 3, 4)
   }
 }

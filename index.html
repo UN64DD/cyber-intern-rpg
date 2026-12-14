@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>CYBER INTERN</title>
     <link rel="stylesheet" href="/style.css" />
   </head>
@@ -11,93 +11,121 @@
       <div id="game" aria-label="Northgate Secure office"></div>
 
       <div id="ui">
-        <!-- MAIN MENU -->
         <section id="menu" class="screen" aria-label="Main menu">
           <div class="menu-card">
-            <p class="kicker">Northgate Secure // Orientation day 01</p>
+            <p class="kicker">Northgate Secure // Internship Program</p>
             <h1 class="title">CYBER<span>INTERN</span></h1>
-            <p class="blurb">
-              You are the new security intern. The company has a phishing
-              problem and everyone still clicks things.
-            </p>
-            <button id="btn-start" class="btn btn-primary" type="button">
-              Start internship
-            </button>
+            <p class="blurb">You are the new security intern. Explore the office, complete assignments, and earn your rank.</p>
+            <div class="menu-actions">
+              <button id="btn-start" class="btn btn-primary" type="button">Start internship</button>
+              <button id="btn-newgame" class="btn" type="button">New Game</button>
+            </div>
             <ul class="key-guide">
               <li><kbd>WASD</kbd><kbd>Arrows</kbd><span>Move</span></li>
-              <li><kbd>E</kbd><span>Interact / continue</span></li>
-              <li><kbd>Esc</kbd><span>Pause</span></li>
+              <li><kbd>E</kbd><kbd>Space</kbd><span>Interact</span></li>
+              <li><kbd>Esc</kbd><span>Menu</span></li>
             </ul>
+            <p class="mobile-hint">Mobile: use joystick + action button.</p>
           </div>
         </section>
 
-        <!-- HEADS-UP DISPLAY -->
         <div id="hud" hidden>
-          <aside id="quest-card" aria-live="polite">
-            <p class="quest-label">Assignment</p>
-            <p id="quest-title" class="quest-title"></p>
-            <p id="quest-detail" class="quest-detail"></p>
-          </aside>
-          <div id="prompt" hidden>
-            <kbd>E</kbd><span id="prompt-text"></span>
+          <div class="hud-top">
+            <aside id="player-card" aria-live="polite">
+              <div class="hud-row">
+                <span id="hud-rank" class="hud-rank">New Intern</span>
+                <span id="hud-level" class="hud-level">Lv 1</span>
+              </div>
+              <div class="xp-bar" aria-label="XP progress"><div id="xp-fill" class="xp-fill"></div></div>
+              <div class="hud-meta"><span id="hud-xp">0 XP</span><span id="hud-credits">0 cr</span></div>
+            </aside>
+            <aside id="quest-card" aria-live="polite">
+              <p class="quest-label">Current Objective</p>
+              <p id="quest-title" class="quest-title"></p>
+              <p id="quest-detail" class="quest-detail"></p>
+            </aside>
+          </div>
+          <button id="btn-menu-open" class="hud-menu-btn" type="button" aria-label="Open menu">Menu</button>
+          <div id="mission-toast" class="mission-toast" hidden></div>
+          <div id="levelup-toast" class="levelup-toast" hidden></div>
+          <div id="prompt" hidden><span id="prompt-key" class="prompt-key">E</span><span id="prompt-text"></span></div>
+        </div>
+
+        <div id="mobile-controls" hidden aria-label="Mobile controls">
+          <div id="joystick" class="joystick" aria-label="Move joystick">
+            <div id="joystick-base" class="joystick-base"><div id="joystick-knob" class="joystick-knob"></div></div>
+          </div>
+          <div class="mobile-actions">
+            <button id="btn-action" class="action-btn" type="button">E</button>
+            <button id="btn-pause-mobile" class="action-btn action-btn-small" type="button">Menu</button>
           </div>
         </div>
 
-        <!-- DIALOGUE -->
         <section id="dialogue" hidden aria-live="polite">
           <div class="dialogue-box">
             <p id="dialogue-name" class="dialogue-name"></p>
             <p id="dialogue-text" class="dialogue-text"></p>
-            <p class="dialogue-hint">E / Space</p>
+            <p class="dialogue-hint">Tap / E / Space</p>
           </div>
         </section>
 
-        <!-- COMPUTER -->
-        <section
-          id="computer"
-          class="modal"
-          hidden
-          role="dialog"
-          aria-modal="true"
-          aria-label="Investigation terminal"
-        >
+        <section id="computer" class="modal" hidden role="dialog" aria-modal="true" aria-label="Investigation terminal">
           <div class="terminal">
             <header class="terminal-bar">
               <span class="terminal-title">Investigation terminal</span>
               <span class="terminal-meta">
                 <span id="email-counter"></span>
                 <span id="email-score"></span>
-                <span class="terminal-esc">Esc to close</span>
+                <button id="btn-close-computer" class="terminal-close" type="button">Close</button>
               </span>
             </header>
             <div id="computer-view" class="terminal-view"></div>
           </div>
         </section>
 
-        <!-- PAUSE -->
-        <section
-          id="pause"
-          class="modal"
-          hidden
-          role="dialog"
-          aria-modal="true"
-          aria-label="Paused"
-        >
-          <div class="pause-card">
-            <p class="kicker">Northgate Secure</p>
-            <h2>Paused</h2>
-            <p id="pause-progress" class="pause-progress"></p>
-            <button id="btn-resume" class="btn btn-primary" type="button">
-              Resume
-            </button>
-            <button id="btn-menu" class="btn" type="button">
-              Save &amp; exit to menu
-            </button>
+        <section id="challenge" class="modal" hidden role="dialog" aria-modal="true" aria-label="Mission challenge">
+          <div class="terminal">
+            <header class="terminal-bar">
+              <span id="challenge-title" class="terminal-title">Mission</span>
+              <span class="terminal-meta">
+                <span id="challenge-progress"></span>
+                <button id="btn-close-challenge" class="terminal-close" type="button">Close</button>
+              </span>
+            </header>
+            <div id="challenge-view" class="terminal-view"></div>
+          </div>
+        </section>
+
+        <section id="pause" class="modal" hidden role="dialog" aria-modal="true" aria-label="Menu">
+          <div class="pause-card menu-panel">
+            <div class="menu-panel-header">
+              <div>
+                <p class="kicker">Northgate Secure</p>
+                <h2 id="menu-heading">Intern Menu</h2>
+              </div>
+              <button id="btn-resume" class="btn" type="button">Resume</button>
+            </div>
+            <div class="menu-tabs" role="tablist">
+              <button class="tab active" data-tab="profile" type="button">Profile</button>
+              <button class="tab" data-tab="missions" type="button">Missions</button>
+              <button class="tab" data-tab="skills" type="button">Skills</button>
+              <button class="tab" data-tab="inventory" type="button">Inventory</button>
+              <button class="tab" data-tab="settings" type="button">Settings</button>
+            </div>
+            <div id="tab-profile" class="tab-panel"></div>
+            <div id="tab-missions" class="tab-panel" hidden></div>
+            <div id="tab-skills" class="tab-panel" hidden></div>
+            <div id="tab-inventory" class="tab-panel" hidden></div>
+            <div id="tab-settings" class="tab-panel" hidden></div>
+            <div class="menu-footer">
+              <button id="btn-save" class="btn" type="button">Save</button>
+              <button id="btn-menu" class="btn" type="button">Save &amp; exit</button>
+              <button id="btn-reset" class="btn btn-danger" type="button">Reset progress</button>
+            </div>
           </div>
         </section>
       </div>
     </main>
-
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

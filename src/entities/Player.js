@@ -1,15 +1,12 @@
 const SPEED = 84
 
-// Wraps the physics sprite so the scene only has to call update()/stop().
-// Frames come from the existing 4x4 atlas: down 0-3, left 4-7, right 8-11,
-// up 12-15. The collision body is only the feet, so the player can stand
-// close behind desks and counters.
 export class Player {
   constructor(scene, x, y) {
     this.scene = scene
-    this.sprite = scene.physics.add.sprite(x, y, 'player', 'adventurer_0')
+    this.sprite = scene.physics.add.sprite(x, y, 'julia', 'julia-0')
+    this.sprite.setOrigin(0.5, 1)
     this.sprite.body.setSize(10, 8)
-    this.sprite.body.setOffset(3, 16)
+    this.sprite.body.setOffset(11, 25)
     this.sprite.setCollideWorldBounds(true)
     this.sprite.setDepth(this.feetY)
 
@@ -28,39 +25,61 @@ export class Player {
       up: 'walk-up'
     }
     this.idleFrames = {
-      down: 'adventurer_0',
-      left: 'adventurer_4',
-      right: 'adventurer_8',
-      up: 'adventurer_12'
+      down: 'julia-0',
+      right: 'julia-1',
+      up: 'julia-2',
+      left: 'julia-3'
     }
     this.facing = 'down'
+    this.mobile = window.mobileControls || null
   }
 
   get feetY() {
-    return this.sprite.y + 12
+    return this.sprite.y
   }
 
   stop() {
     this.sprite.body.setVelocity(0, 0)
-    this.sprite.anims.stop()
-    this.sprite.setFrame(this.idleFrames[this.facing])
+    if (
+      this.sprite.anims.isPlaying &&
+      this.sprite.anims.currentAnim.key === 'julia-drink'
+    ) {
+      return
+    }
+    if (this.facing === 'down') {
+      if (this.sprite.anims.currentAnim?.key !== 'julia-idle') {
+        this.sprite.anims.play('julia-idle')
+      }
+      return
+    }
+    if (this.sprite.anims.isPlaying) this.sprite.anims.stop()
+    this.sprite.setTexture('julia', this.idleFrames[this.facing])
+  }
+
+  drink() {
+    this.sprite.anims.play('julia-drink')
   }
 
   update() {
-    const left = this.keys.left.isDown || this.cursors.left.isDown
-    const right = this.keys.right.isDown || this.cursors.right.isDown
-    const up = this.keys.up.isDown || this.cursors.up.isDown
-    const down = this.keys.down.isDown || this.cursors.down.isDown
+    const joy = this.mobile?.enabled ? this.mobile.vector : { x: 0, y: 0 }
+    const left = this.keys.left.isDown || this.cursors.left.isDown || joy.x < -0.2
+    const right = this.keys.right.isDown || this.cursors.right.isDown || joy.x > 0.2
+    const up = this.keys.up.isDown || this.cursors.up.isDown || joy.y < -0.2
+    const down = this.keys.down.isDown || this.cursors.down.isDown || joy.y > 0.2
 
     let dx = Number(right) - Number(left)
     let dy = Number(down) - Number(up)
+    // analog joystick wins when active
+    if (Math.abs(joy.x) > 0.2 || Math.abs(joy.y) > 0.2) {
+      dx = joy.x
+      dy = joy.y
+    }
 
     if (dx === 0 && dy === 0) {
       this.stop()
       return
     }
 
-    // Normalise so diagonal movement is not faster than walking straight.
     const length = Math.hypot(dx, dy)
     dx /= length
     dy /= length
@@ -75,11 +94,11 @@ export class Player {
           ? 'left'
           : 'right'
 
-    if (this.facing !== direction || !this.sprite.anims.isPlaying) {
-      this.facing = direction
-      this.sprite.anims.play(this.anims[direction], true)
+    this.facing = direction
+    const anim = this.anims[direction]
+    if (this.sprite.anims.currentAnim?.key !== anim) {
+      this.sprite.anims.play(anim, true)
     }
-
     this.sprite.setDepth(this.feetY)
   }
 }

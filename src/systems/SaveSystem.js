@@ -1,32 +1,33 @@
-const SAVE_KEY = 'cyber-intern-save.v1'
+import { loadSave as load, writeSave, clearSave as clear, createInitialProgress, normalizeSave, SAVE_KEY } from './saveManager.js'
 
-// Thin, throw-safe wrapper: a broken or blocked localStorage must never
-// take the game down, it only costs the player their save.
+const LEGACY_KEY = 'cyber-intern-save.v1'
+
 export const SaveSystem = {
   load() {
+    // preserve legacy raw return for old callers? no, old callers expect v1 shape.
     try {
-      const raw = localStorage.getItem(SAVE_KEY)
+      const rawV2 = localStorage.getItem(SAVE_KEY)
+      if (rawV2) return normalizeSave(JSON.parse(rawV2))
+      const raw = localStorage.getItem(LEGACY_KEY)
       if (!raw) return null
       const data = JSON.parse(raw)
       return data && data.v === 1 ? data : null
-    } catch {
-      return null
-    }
+    } catch { return null }
   },
+
+  loadProgress() { return load() },
 
   save(data) {
-    try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, ...data }))
-    } catch {
-      // Storage full or disabled - progress stays in memory for this session.
+    if (data && ('questState' in data || ('answered' in data && !('level' in data)))) {
+      try { localStorage.setItem(LEGACY_KEY, JSON.stringify({ v: 1, ...data })) } catch {}
+      return
     }
+    if (data && data.v === 2) { writeSave(data); return }
+    const existing = load() || createInitialProgress()
+    writeSave(normalizeSave({ ...existing, ...data, v: 2 }) || existing)
   },
 
-  clear() {
-    try {
-      localStorage.removeItem(SAVE_KEY)
-    } catch {
-      // Nothing to clean up.
-    }
-  }
+  clear() { clear() }
 }
+
+export { createInitialProgress, normalizeSave, SAVE_KEY }
